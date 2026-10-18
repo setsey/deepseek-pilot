@@ -11,6 +11,7 @@ import { createVisionModelGetter, setVisionProxyModel } from './vision/index';
 import { BalanceTracker } from './balance';
 import { ContextWindowTracker } from './context-window';
 import type { DSUsage } from '../types';
+import type { WebToolKind } from '../tools/web';
 
 const REASONING_CACHE_STATE_KEY = 'deepseek-pilot.reasoningCache';
 
@@ -108,6 +109,14 @@ export class DeepSeekChatProvider implements vscode.LanguageModelChatProvider {
 
   async hasApiKey(): Promise<boolean> {
     return this.authManager.hasApiKey();
+  }
+
+  async getApiKey(): Promise<string | undefined> {
+    return this.authManager.getApiKey();
+  }
+
+  recordWebToolCall(kind: WebToolKind): void {
+    this.balanceTracker.recordWebToolCall(kind);
   }
 
   refreshModelPicker(): void {

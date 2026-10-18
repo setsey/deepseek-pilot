@@ -2,6 +2,20 @@
 
 All notable changes to **DeepSeek Pilot** are recorded here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.10.0] — 2026-10-18
+
+Follows DeepSeek's 2026-10-17 [change log](https://api-docs.deepseek.com/updates) entry, re-verified against the [pricing page](https://api-docs.deepseek.com/quick_start/pricing), its [zh-cn counterpart](https://api-docs.deepseek.com/zh-cn/quick_start/pricing), the [Search & Fetch guide](https://api-docs.deepseek.com/guides/search), and the [API reference](https://api-docs.deepseek.com/api/create-chat-completion), all read 2026-10-18. DeepSeek opened its in-house search engine as standalone Search and Fetch APIs, and upgraded V4.1 Flash to DeepSeek-V4.1-Flash-1017 under the same `deepseek-flash` id with unchanged prices.
+
+### Added
+- **`#webSearch` tool.** Searches the live web through DeepSeek's Search API and returns ranked results, each with its title, URL, site, date, authority and relevance scores, and the summary DeepSeek writes for models. Query operators (`site:`, `-site:`, `"exact phrase"`, `lang:`, `after:`, `before:`) pass through. Copilot Chat has no built-in web search, so this works for any model in the picker. It runs on your DeepSeek API key.
+- **`#webFetch` tool.** Retrieves one page through DeepSeek's Fetch API and returns its main content as Markdown, which reaches some pages that Copilot's local `#fetch` is blocked from. Pages over 100,000 characters are truncated with a note. Invalid URLs (not http/https, embedded credentials, over 8,192 characters) are rejected before any request is sent.
+- **Web tool calls count toward the session cost.** DeepSeek bills each successful Search or Fetch request at $0.75 / ¥5 per 1,000, with no peak/off-peak split. Empty search results, empty fetches, and failed requests are free, and the estimate skips them too. The status-bar tooltip lists the session's search and fetch counts.
+- Documented API errors come back as tool results the model can act on, not thrown errors: invalid key, insufficient balance, rate limit (5 requests per second per account), a URL refused by DeepSeek's security policy, and a page with no usable content.
+- Specs for both tools and the per-call price. The suite is now 103.
+
+### Changed
+- The README and developer guide note that `deepseek-flash` is now served by DeepSeek-V4.1-Flash-1017. No request changes: the id, context window, output ceiling, vision limits, and token prices are all unchanged.
+
 ## [0.9.0] — 2026-10-04
 
 Re-verification pass against DeepSeek's live API ([pricing](https://api-docs.deepseek.com/quick_start/pricing), its [zh-cn counterpart](https://api-docs.deepseek.com/zh-cn/quick_start/pricing), the [change log](https://api-docs.deepseek.com/updates), the [API reference](https://api-docs.deepseek.com/api/create-chat-completion), and the [vision](https://api-docs.deepseek.com/guides/vision) and [thinking-mode](https://api-docs.deepseek.com/guides/thinking_mode) guides, all read 2026-10-04) and the current host (VS Code 1.140). The headline: DeepSeek **withdrew** the V4 Pro to V4.1 Flash routing it had announced for 2026-09-14 and kept serving Pro "with the billing method remaining unchanged". v0.8.0 had already date-gated that switch, so since 2026-09-14 it has been estimating Pro requests at Flash prices. This release also completes the Chinese interface, contributed by [@XiaoZ-0218](https://github.com/XiaoZ-0218) ([#2](https://github.com/setsey/deepseek-pilot/pull/2)).

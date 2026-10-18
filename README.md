@@ -2,11 +2,11 @@
 
 **Pick DeepSeek V4.1 Flash or V4 Pro from the Copilot Chat model picker — and keep everything Copilot already gives you.** Agent mode, tool calling, MCP servers, custom instructions, skills: all of it keeps working, now running on DeepSeek, with your own API key.
 
-DeepSeek's models are dramatically cheaper than the flagships from OpenAI and Anthropic while staying competitive on coding work — and their prefix-cache pricing means a long, stable chat gets *cheaper and faster* as it grows. Copilot Chat ships generic BYOK support; DeepSeek Pilot adds the DeepSeek-specific layer on top: live session cost and platform balance in the status bar, KV-cache-aware compaction guidance, a per-model thinking-effort control, native image input on the V4.1 Flash variants (with a zero-config vision proxy for the text-only ones), and one-click wiring as Copilot's hidden utility model.
+DeepSeek's models are dramatically cheaper than the flagships from OpenAI and Anthropic while staying competitive on coding work — and their prefix-cache pricing means a long, stable chat gets *cheaper and faster* as it grows. Copilot Chat ships generic BYOK support; DeepSeek Pilot adds the DeepSeek-specific layer on top: live session cost and platform balance in the status bar, KV-cache-aware compaction guidance, a per-model thinking-effort control, native image input on the V4.1 Flash variants (with a zero-config vision proxy for the text-only ones), web search and fetch tools on DeepSeek's own search engine, and one-click wiring as Copilot's hidden utility model.
 
 Requires **VS Code 1.120+** and the GitHub Copilot Chat extension.
 
-> **Model lineup:** DeepSeek's flagship is now **V4.1 Flash** (`deepseek-flash`), which absorbed the experimental vision model — image input is native on Flash. **V4 Pro** (`deepseek-v4-pro`) remains its own model at its own price: DeepSeek withdrew the Pro-to-Flash routing it had announced for 2026-09-14. The earlier `deepseek-chat` / `deepseek-reasoner` names retired on 2026-07-24, and `deepseek-v4-flash` / `deepseek-v4-flash-vision-exp` are retired-but-routed to V4.1 Flash; this extension targets the live ids directly.
+> **Model lineup:** DeepSeek's flagship is now **V4.1 Flash** (`deepseek-flash`, currently served as DeepSeek-V4.1-Flash-1017), which absorbed the experimental vision model — image input is native on Flash. **V4 Pro** (`deepseek-v4-pro`) remains its own model at its own price: DeepSeek withdrew the Pro-to-Flash routing it had announced for 2026-09-14. The earlier `deepseek-chat` / `deepseek-reasoner` names retired on 2026-07-24, and `deepseek-v4-flash` / `deepseek-v4-flash-vision-exp` are retired-but-routed to V4.1 Flash; this extension targets the live ids directly.
 
 ## Why DeepSeek Pilot
 
@@ -22,6 +22,7 @@ Requires **VS Code 1.120+** and the GitHub Copilot Chat extension.
 - **Native image input on the V4.1 Flash variants** — attachments go to DeepSeek's multimodal flagship (`deepseek-flash`) as real pixels, capped at 1,024 tokens per image.
 - **Images work on the text-only Pro variants too, zero-config** — a describer model summarises each attachment so Pro can reason over the content. By default that describer is DeepSeek's own multimodal model via your existing API key; point `deepseek-pilot.visionModel` at any host model to override. Descriptions are cached by image hash, so the same screenshot never re-bills.
 - **A `#viewImage` tool for image files on disk** — Copilot sends dragged-in files, `#file:` mentions, and Add Context attachments to the model as a *path*, not as pixels, so the model can name an image it cannot see. This tool closes that gap: in agent mode the model calls it with the path (or you reference `#viewImage` yourself) and the actual image enters the conversation — natively on the V4.1 Flash variants, as a described summary on Pro. Images returned by any other tool (MCP screenshot tools, for example) now flow through the same pipeline instead of being dropped.
+- **`#webSearch` and `#webFetch` tools on DeepSeek's search engine** — Copilot Chat has a local `#fetch` but no web search. `#webSearch` queries DeepSeek's in-house search engine (operators such as `site:`, `lang:`, `after:` work) and hands the model ranked results with summaries written for models; `#webFetch` retrieves one page server-side as Markdown, which reaches some pages a local fetch is blocked from. Both run on your DeepSeek API key at $0.75 per 1,000 successful calls (empty results and failures are free), and each call is added to the session cost in the status bar.
 - **Live context-window indicator, DeepSeek-aware** — status-bar item showing `% of window used · cache-hit %` with KV-cache-aware guidance ("keep going, your cache is healthy" vs. "compact now"). Configurable thresholds.
 - **Real session cost & platform balance** — token counts, running spend in your account currency (USD / CNY auto-detected from the DeepSeek API), and a one-click balance refresh. **Peak/off-peak aware:** DeepSeek bills on a time-of-day schedule (peak 01:00-04:00 and 06:00-10:00 UTC on weekdays, everything else — including weekends and Chinese public holidays — at half price), so both the cost estimate and the model picker quote the rate actually in force and name the tier.
 - **Persistent reasoning cache** — reasoning traces from thinking variants are fingerprinted, persisted across VS Code restarts, and replayed during multi-turn agent loops so DeepSeek's KV cache stays warm.
@@ -37,6 +38,7 @@ Requires **VS Code 1.120+** and the GitHub Copilot Chat extension.
 | Copilot agent mode, tools, MCP, skills | Yes | Yes | Reimplemented, partial |
 | Vision / image attachments | Yes — native on V4.1 Flash, proxied on Pro | No | No |
 | Image files on disk (`#viewImage` tool) | Yes — any variant, agent mode included | No | No |
+| Web search (`#webSearch`) and server-side fetch (`#webFetch`) | Yes — on your DeepSeek key, any model | No | Varies |
 | Live cost, balance & cache-hit in the status bar | Yes | No | Varies |
 | KV-cache-aware compaction guidance | Yes | No | No |
 | Per-session spend in your account currency | Yes | No | No |
@@ -94,6 +96,7 @@ All four variants remain visible in the Copilot Chat model picker.
 - Thinking variants expose a per-model `Thinking Effort` control with `low`, `high`, and `max`.
 - The V4.1 Flash pair reads image attachments natively; the Pro variants describe them via the vision proxy.
 - For an image that exists as a *file* rather than an attachment, reference `#viewImage` in the prompt (or let agent mode call it) — attaching a file by drag-in or `#file:` only hands the model its path.
+- For anything current, reference `#webSearch` (or let agent mode call it); `#webFetch` reads a result or any other URL in full. The tools are host-wide, so other models in the picker can use them too, billed to your DeepSeek key.
 - If the provider is visible but not fully configured yet, use `Manage Provider` from the picker or command palette.
 
 ## Status Bar
@@ -106,7 +109,7 @@ $(sparkle) DeepSeek Pilot · 16% ctx · $0.15  $17.07
 
 - **Leading icon** signals context-window state: sparkle (healthy) → history (warn) → warning (critical), with the background colour shifting to yellow/red at the configured thresholds.
 - **`16% ctx`** is the most recent turn's prompt size as a fraction of the model's input window — the actionable "should I compact?" signal.
-- **`$0.15`** is the running session cost.
+- **`$0.15`** is the running session cost, including any `#webSearch` / `#webFetch` calls.
 - **`$17.07`** is the platform balance after a refresh.
 - **Click** opens the Manage Provider quick pick (set key, refresh balance, context details, cache stats, logs, settings).
 - **Hover** shows the full breakdown: model, cache hit %, last turn details, situation-specific compaction advice, whether DeepSeek's peak or off-peak rate is currently in force, session totals, balance, reasoning effort, and the KV-cache primer.

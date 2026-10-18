@@ -22,7 +22,8 @@ src/
 ├── types.ts              # OpenAI/DeepSeek API types (DSBalance, DSUsage, etc.)
 ├── utility-model.ts      # `chat.utilityModel` wiring (Copilot Chat 1.121 utility-model slots)
 ├── tools/
-│   └── view-image.ts     # #viewImage LM tool — loads an image file from disk into the chat
+│   ├── view-image.ts     # #viewImage LM tool — loads an image file from disk into the chat
+│   └── web.ts            # #webSearch / #webFetch LM tools on DeepSeek's Search & Fetch APIs
 └── provider/
     ├── index.ts          # DeepSeekChatProvider — main LM provider class
     ├── balance.ts        # BalanceTracker — cost estimation, status bar, session spend
@@ -74,6 +75,15 @@ Two image paths, selected by the variant's `nativeVision` flag in `consts.ts`:
 
 Copilot Chat sends file *references* (drag-in, `#file:`, Add Context) to the model as a path, not as pixels — only true chat attachments arrive as image data parts. `tools/view-image.ts` closes the gap with a `languageModelTools` contribution (`deepseek-pilot_viewImage`, reference name `viewImage`, available to agent mode and `#`-referencable): input is an absolute path, workspace-relative path, or `file://` URI; the tool validates the extension against a mime allow-list, enforces `VISION_IMAGE_MAX_RAW_BYTES` from the stat size *before* reading, and returns a text label plus `LanguageModelDataPart.image(...)`. Failures (missing file, unsupported type, oversized) come back as text results rather than thrown errors so the model can react. Registered tools are host-global, so other vision-capable models in the picker benefit too.
 
+### The `#webSearch` / `#webFetch` tools
+
+DeepSeek opened its in-house search engine on 2026-10-17 as two raw JSON endpoints on the API key ([guide](https://api-docs.deepseek.com/guides/search)): `POST v1/tools/search` and `POST v1/tools/fetch`, both resolved against `deepseek-pilot.baseUrl` like every other call. Copilot Chat 0.68 ships a local `#fetch` but no web search, so `tools/web.ts` registers `deepseek-pilot_webSearch` (reference name `webSearch`) and `deepseek-pilot_webFetch` (`webFetch`). They are registered after the provider exists, because they borrow its API key and report billed calls to `BalanceTracker.recordWebToolCall`.
+
+- **Search** sends `query` (1-128 characters, operators pass through) and an optional `count` clamped to 1-50. It never sends `need_content`, because full pages are what Fetch is for. Each result is rendered as one block with the `summary` field first: DeepSeek writes that 600-800 character summary for models, while `snippet` is meant for UI display.
+- **Fetch** checks the documented URL rules locally (http/https only, no userinfo, at most 8,192 characters), so a bad URL costs no round trip. A page longer than `WEB_FETCH_MAX_CHARS` (100,000) is cut with a note.
+- **Billing.** DeepSeek bills a successful request flatly ($0.75 / ¥5 per 1,000, `webToolCallPrice` in pricing.ts, with no peak/off-peak tier). Empty results, empty fetches, and failures are free, so `onBilledCall` fires only for a 200 response that carries results or content. The session totals keep search and fetch counts separately for the tooltip.
+- **Errors** follow the same rule as `#viewImage`: every documented status (401, 402, 403, 404, 429, 408/5xx, network failure) comes back as a text result the model can act on. Only cancellation throws.
+
 ### Tool Call Handling
 
 - `stream.ts` buffers tool call deltas by `index`, flushes on complete JSON parse
@@ -96,7 +106,7 @@ Copilot Chat fires many small auxiliary requests against the active model — ch
 | `deepseek-v4-pro::thinking` | 655,360 | 393,216 | yes | no |
 | `deepseek-v4-pro` | 983,040 | 65,536 | no | no |
 
-The Flash pair targets DeepSeek's flagship **V4.1 Flash** (`deepseek-flash`, 2026-09), which is natively multimodal — it absorbed the experimental `deepseek-v4-flash-vision-exp` model that briefly existed as a separate pair in this extension (v0.6.0-v0.7.1). The Pro pair targets `deepseek-v4-pro` (DeepSeek-V4-Pro-0813), which remains its own model at its own price: DeepSeek had announced routing it to V4.1 Flash from 2026-09-14, then withdrew that and kept serving Pro "with the billing method remaining unchanged" ([change log](https://api-docs.deepseek.com/updates)). Pro stays `nativeVision: false` — the Pro API rejects image parts, so images ride the describe-and-replace proxy there.
+The Flash pair targets DeepSeek's flagship **V4.1 Flash** (`deepseek-flash`, 2026-09; served as DeepSeek-V4.1-Flash-1017 since 2026-10-17, same id and prices), which is natively multimodal — it absorbed the experimental `deepseek-v4-flash-vision-exp` model that briefly existed as a separate pair in this extension (v0.6.0-v0.7.1). The Pro pair targets `deepseek-v4-pro` (DeepSeek-V4-Pro-0813), which remains its own model at its own price: DeepSeek had announced routing it to V4.1 Flash from 2026-09-14, then withdrew that and kept serving Pro "with the billing method remaining unchanged" ([change log](https://api-docs.deepseek.com/updates)). Pro stays `nativeVision: false` — the Pro API rejects image parts, so images ride the describe-and-replace proxy there.
 
 DeepSeek exposes a **1M-token shared window** (input + output ≤ 1,048,576) with a 384K max-output ceiling, per [the pricing page](https://api-docs.deepseek.com/quick_start/pricing). The thinking variants reserve the full 393,216-token output so a long reasoning chain can't be silently truncated (leaving 655,360 input); the non-thinking variants reserve 64K and keep 983,040 for input. Both API models are sent via `getApiModelId`; the legacy `deepseek-chat` / `deepseek-reasoner` IDs were retired on 2026-07-24, and the later `deepseek-v4-flash` / `deepseek-v4-flash-vision-exp` IDs are retired-but-routed (DeepSeek serves them with V4.1 Flash at Flash pricing), so the extension targets the live IDs directly.
 
@@ -199,3 +209,7 @@ The extension's `BalanceTracker` status bar widget is still the home for the Dee
 4. Check output channel for vision resolution stats
 
 **Tool path:** in agent mode, ask about an image by its path (or reference `#viewImage path/to/shot.png`) — the output channel logs `[tool] viewImage read ...` and the image then follows the native or proxy path per the active variant.
+
+### Testing the web tools
+
+In agent mode, ask a question that needs current information, or reference `#webSearch` directly. The output channel logs `[tool] webSearch "<query>" -> N result(s)` and then `web search cost=...`. The status-bar tooltip then shows `Web tools: 1 searches, 0 fetches`. `#webFetch https://...` logs `[tool] webFetch <url> -> N chars`. Unit specs in `test/web-tools.test.ts` stub `fetch` and cover formatting, billing, and error mapping.

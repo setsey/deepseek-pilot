@@ -7,9 +7,11 @@ import {
   getRates,
   rateTierLabel,
   resolveFamily,
+  webToolCallPrice,
   type PricingCurrency,
 } from '../pricing';
 import { logger } from '../logger';
+import type { WebToolKind } from '../tools/web';
 import type { ContextWindowTracker } from './context-window';
 import { kvCachePrimerMarkdown } from './context-window';
 
@@ -51,6 +53,8 @@ export interface SessionSpend {
   estimatedCost: number;
   currency: PricingCurrency;
   requestCount: number;
+  searchCalls: number;
+  fetchCalls: number;
 }
 
 export class BalanceTracker {
@@ -112,6 +116,19 @@ export class BalanceTracker {
       `usage prompt=${promptTokens} hit=${cacheHit} miss=${cacheMiss} out=${completion} reasoning=${reasoning} rate=${tier} cost=${cost.toFixed(6)} ${this.session.currency} total=${this.session.estimatedCost.toFixed(4)}`,
     );
 
+    this.updateStatusBar();
+    this.scheduleSilentBalanceRefresh();
+  }
+
+  /** A successful `#webSearch` / `#webFetch` call, billed per request rather than per token. */
+  recordWebToolCall(kind: WebToolKind): void {
+    if (kind === 'search') this.session.searchCalls += 1;
+    else this.session.fetchCalls += 1;
+    const cost = webToolCallPrice(this.session.currency);
+    this.session.estimatedCost += cost;
+    logger.info(
+      `web ${kind} cost=${cost.toFixed(6)} ${this.session.currency} total=${this.session.estimatedCost.toFixed(4)}`,
+    );
     this.updateStatusBar();
     this.scheduleSilentBalanceRefresh();
   }
@@ -353,6 +370,15 @@ export class BalanceTracker {
         this.session.reasoningTokens.toLocaleString(),
       ) + '\n',
     );
+    if (this.session.searchCalls > 0 || this.session.fetchCalls > 0) {
+      md.appendMarkdown(
+        vscode.l10n.t(
+          '- Web tools: {0} searches, {1} fetches',
+          this.session.searchCalls,
+          this.session.fetchCalls,
+        ) + '\n',
+      );
+    }
     md.appendMarkdown(
       vscode.l10n.t('- Estimated cost: {0}{1}', sym, this.session.estimatedCost.toFixed(4)) +
         '\n\n',
@@ -421,5 +447,7 @@ function freshSession(currency: PricingCurrency = 'USD'): SessionSpend {
     estimatedCost: 0,
     currency,
     requestCount: 0,
+    searchCalls: 0,
+    fetchCalls: 0,
   };
 }

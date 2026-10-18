@@ -5,7 +5,8 @@ import vscode from 'vscode';
  * the model-picker hints and the status-bar cost estimate.
  *
  * Sources: https://api-docs.deepseek.com/quick_start/pricing (USD) and its
- * zh-cn counterpart (CNY), both re-read 2026-10-04 (the V4.1 Flash card).
+ * zh-cn counterpart (CNY), both re-read 2026-10-18 (the V4.1 Flash card; the
+ * 2026-10-17 V4.1-Flash-1017 refresh kept every token rate).
  *
  * DeepSeek bills on a peak/off-peak schedule. Peak is 01:00-04:00 and
  * 06:00-10:00 UTC **Monday-Friday, excluding Chinese public holidays**; the
@@ -56,6 +57,17 @@ const PEAK_RATES: Record<PricingCurrency, Record<ModelFamily, Rates>> = {
 
 /** "Off-peak rates are half of the peak rates" — the pricing page. */
 const OFF_PEAK_FACTOR = 0.5;
+
+/**
+ * Search and Fetch bill a flat price per 1,000 successful requests ($0.75 /
+ * ¥5 each), with no peak/off-peak split. Failed requests, empty search results,
+ * and timeouts are free — https://api-docs.deepseek.com/guides/search#billing.
+ */
+const WEB_TOOL_PRICE_PER_1000: Record<PricingCurrency, number> = { USD: 0.75, CNY: 5 };
+
+export function webToolCallPrice(currency: PricingCurrency = 'USD'): number {
+  return WEB_TOOL_PRICE_PER_1000[currency] / 1000;
+}
 
 /** Peak windows as UTC hour ranges, `[startInclusive, endExclusive)`. */
 const PEAK_WINDOWS_UTC: readonly (readonly [number, number])[] = [

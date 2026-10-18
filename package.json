@@ -1,9 +1,9 @@
 {
   "name": "deepseek-pilot",
   "displayName": "DeepSeek Pilot — Vision + Token Tracking",
-  "description": "DeepSeek V4.1 Flash & V4 Pro in GitHub Copilot Chat. Native image input on Flash plus a zero-config vision proxy for the text-only Pro variants, KV-cache-aware context-window indicator, persistent reasoning cache, live session cost and platform balance in the status bar, a thinking-effort selector per model variant, and one-click wiring as Copilot's utility/utility-small model.",
+  "description": "DeepSeek V4.1 Flash & V4 Pro in GitHub Copilot Chat. Native image input on Flash plus a zero-config vision proxy for the text-only Pro variants, KV-cache-aware context-window indicator, persistent reasoning cache, live session cost and platform balance in the status bar, a thinking-effort selector per model variant, web search and fetch tools on DeepSeek's own search engine, and one-click wiring as Copilot's utility/utility-small model.",
   "icon": "resources/icon.png",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "publisher": "konstantyn-ganenkov",
   "license": "MIT",
   "repository": {
@@ -43,6 +43,7 @@
     "github copilot",
     "copilot chat",
     "vision",
+    "web search",
     "token tracking",
     "balance",
     "byok",
@@ -89,6 +90,64 @@
           },
           "required": [
             "path"
+          ]
+        }
+      },
+      {
+        "name": "deepseek-pilot_webSearch",
+        "displayName": "%deepseek-pilot.tool.webSearch.displayName%",
+        "userDescription": "%deepseek-pilot.tool.webSearch.userDescription%",
+        "modelDescription": "Search the live web with DeepSeek's search engine. Returns ranked results, each with its title, URL, site, publication date, authority and relevance scores, and a summary of the page as it relates to the query. Use this for current events, recent releases, library or API documentation, and any fact that may have changed since your training data or that the workspace cannot answer. The query is 1-128 characters and supports operators: site:example.com (join several with OR), -site:example.com, -term, \"exact phrase\", lang:en,zh, after:2025-01-01, before:2026. To read a result in full, pass its URL to deepseek-pilot_webFetch. Each successful search costs the user a small fee on their DeepSeek account, so prefer one well-formed query over many near-duplicates.",
+        "toolReferenceName": "webSearch",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(search)",
+        "tags": [
+          "web",
+          "search",
+          "internet"
+        ],
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "The search query, 1-128 characters. Search operators are allowed."
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "description": "Number of results to return, 1-50. Defaults to 10."
+            }
+          },
+          "required": [
+            "query"
+          ]
+        }
+      },
+      {
+        "name": "deepseek-pilot_webFetch",
+        "displayName": "%deepseek-pilot.tool.webFetch.displayName%",
+        "userDescription": "%deepseek-pilot.tool.webFetch.userDescription%",
+        "modelDescription": "Fetch one web page through DeepSeek's servers and return its main content as Markdown. Use this to read a page in full, for example a deepseek-pilot_webSearch result or a URL the user gave you. Input is a single absolute http:// or https:// URL without an embedded username or password. Very long pages are truncated. Each successful fetch costs the user a small fee on their DeepSeek account.",
+        "toolReferenceName": "webFetch",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(globe)",
+        "tags": [
+          "web",
+          "fetch",
+          "internet"
+        ],
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "description": "Absolute http:// or https:// URL of the page to fetch."
+            }
+          },
+          "required": [
+            "url"
           ]
         }
       }

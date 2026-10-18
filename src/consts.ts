@@ -27,7 +27,8 @@ export const MAX_TOOLS_PER_REQUEST = 128;
  * [pricing.ts](src/pricing.ts).
  */
 export const MODELS = [
-  // V4.1 Flash (API id `deepseek-flash`, released 2026-09) is the flagship: it
+  // V4.1 Flash (API id `deepseek-flash`, released 2026-09; DeepSeek-V4.1-Flash-1017
+  // since 2026-10-17, same id and prices) is the flagship: it
   // absorbed the experimental `deepseek-v4-flash-vision-exp` model, so vision
   // is native here — images cost at most VISION_IMAGE_TOKEN_CAP tokens each.
   // The retired `deepseek-v4-flash` / vision-exp ids still route to it.

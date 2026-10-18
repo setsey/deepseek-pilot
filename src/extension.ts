@@ -5,6 +5,7 @@ import { logger } from './logger';
 import { migrateFromDeepseekQa } from './migrate';
 import { DeepSeekChatProvider } from './provider/index';
 import { registerViewImageTool } from './tools/view-image';
+import { registerWebTools } from './tools/web';
 import { setCopilotUtilityModel } from './utility-model';
 
 let activeProvider: DeepSeekChatProvider | undefined;
@@ -45,6 +46,14 @@ export function activate(context: vscode.ExtensionContext): void {
   try {
     const provider = new DeepSeekChatProvider(context, statusBar, userAgent);
     activeProvider = provider;
+
+    // Agent-mode tools on DeepSeek's Search and Fetch APIs. They use the
+    // provider's API key and bill per call, so the cost lands in the session.
+    registerWebTools(context, {
+      getApiKey: () => provider.getApiKey(),
+      onBilledCall: (kind) => provider.recordWebToolCall(kind),
+      userAgent,
+    });
 
     context.subscriptions.push(
       vscode.commands.registerCommand('deepseek-pilot.manage', async () => {
