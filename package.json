@@ -348,12 +348,12 @@
     "publish": "npx @vscode/vsce publish"
   },
   "devDependencies": {
-    "@types/node": "^25.9.5",
+    "@types/node": "^25.9.13",
     "@types/vscode": "^1.120.0",
-    "@vscode/vsce": "^3.9.2",
-    "oxfmt": "^0.60.0",
-    "oxlint": "^1.75.0",
-    "typescript": "^7.0.2",
-    "vitest": "^4.1.9"
+    "@vscode/vsce": "^4.1.1",
+    "oxfmt": "^0.84.0",
+    "oxlint": "^1.99.0",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
   }
 }
