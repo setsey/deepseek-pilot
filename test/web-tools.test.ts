@@ -106,10 +106,18 @@ describe('WebSearchTool', () => {
 
   it('rejects an over-long query without a network call', async () => {
     const out = await text(
-      new WebSearchTool(deps()).invoke(options({ query: 'x'.repeat(129) }), token),
+      new WebSearchTool(deps()).invoke(options({ query: 'x'.repeat(10_001) }), token),
     );
-    expect(out).toContain('at most 128');
+    expect(out).toContain('at most 10000');
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('sends a query up to the 10,000-character limit', async () => {
+    respond(200, { results: [RESULT] });
+    const query = 'x'.repeat(10_000);
+    await new WebSearchTool(deps()).invoke(options({ query }), token);
+    const init = fetchMock.mock.calls[0][1] as RequestInit;
+    expect(JSON.parse(init.body as string)).toEqual({ query });
   });
 
   it('asks for an API key when none is set', async () => {
@@ -187,6 +195,17 @@ describe('WebFetchTool', () => {
       'returned no content',
     );
     expect(billed).toEqual([]);
+  });
+});
+
+describe('rate limits', () => {
+  it('names the limit of the API that refused the call', async () => {
+    respond(429, '');
+    respond(429, '');
+    const search = new WebSearchTool(deps()).invoke(options({ query: 'q' }), token);
+    expect(await text(search)).toContain('100 requests per second');
+    const page = new WebFetchTool(deps()).invoke(options({ url: 'https://example.com/a' }), token);
+    expect(await text(page)).toContain('25 requests per second');
   });
 });
 

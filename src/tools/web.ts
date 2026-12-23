@@ -33,7 +33,7 @@ export interface WebFetchInput {
 
 // Request limits from the Search & Fetch guide. Checking them locally turns a
 // guaranteed 400 into guidance the model can act on.
-const MAX_QUERY_CHARS = 128;
+const MAX_QUERY_CHARS = 10_000;
 const MAX_RESULT_COUNT = 50;
 const MAX_URL_CHARS = 8192;
 
@@ -79,7 +79,9 @@ function describeHttpError(kind: WebToolKind, status: number, body: string): str
         ? `${api} could not retrieve usable content from this URL (404): the page may be unavailable, blocked by the site, an unsupported content type, or empty.`
         : `${api} is not available at the configured base URL (404).`;
     case 429:
-      return `${api} rate limit reached (429; the account allows 5 requests per second). Wait a moment, then retry.`;
+      return kind === 'search'
+        ? `${api} rate limit reached (429; the account allows 100 requests per second). Wait a moment, then retry.`
+        : `${api} rate limit reached (429; the account allows 25 requests per second, with a further limit per site). Wait a moment, then retry.`;
   }
   let detail = '';
   try {

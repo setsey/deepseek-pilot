@@ -2,6 +2,22 @@
 
 All notable changes to **DeepSeek Pilot** are recorded here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.10.1] — 2026-12-23
+
+Re-verification pass against DeepSeek's live docs ([change log](https://api-docs.deepseek.com/updates), [pricing](https://api-docs.deepseek.com/quick_start/pricing) and its [zh-cn counterpart](https://api-docs.deepseek.com/zh-cn/quick_start/pricing), the [Search & Fetch](https://api-docs.deepseek.com/guides/search) and [vision](https://api-docs.deepseek.com/guides/vision) guides, and the [API reference](https://api-docs.deepseek.com/api/create-chat-completion), all read 2026-12-23) and the current host (VS Code 1.151 with Copilot Chat 0.79). DeepSeek upgraded V4.1 Flash to DeepSeek-V4.1-Flash-1214 on 2026-12-14 under the same `deepseek-flash` id. Every token price is unchanged.
+
+### Fixed
+- **2027 Chinese public holidays bill off-peak.** The [State Council's 2027 schedule](https://www.gov.cn/zhengce/content/202611/content_7085101.htm) is built in. Without it, cost estimates on next year's holiday weekdays, starting with January 1, would have been twice what DeepSeek charges.
+- **`#webSearch` no longer rejects queries over 128 characters.** DeepSeek now accepts up to 10,000. The rate-limit message also names the current limits: 100 requests per second for Search and 25 for Fetch, not 5.
+- **A BMP or SVG image no longer breaks the chat.** DeepSeek decodes PNG, JPEG, GIF, and WebP only. The V4.1 Flash variants now leave out images in any other format, and `#viewImage` reports BMP as unsupported.
+- **The model hover shows DeepSeek's rate again.** Prices were also sent in the host's native cost fields, which hold Copilot AI credits, so current VS Code versions could show "Unknown" there in place of the tooltip with the rate and peak schedule.
+- The setup walkthrough lists the current four variants. It still described the Flash Vision pair that v0.8.0 folded into V4.1 Flash.
+
+### Changed
+- **New icon.** The previous one was the same artwork as another DeepSeek extension's; this one, a blue whale inside a compass, is original.
+- The README states that DeepSeek Pilot is an independent project, not an official DeepSeek product, and covers installing the VSIX from a GitHub release.
+- Host contracts re-verified against VS Code 1.151 and Copilot Chat 0.79: the `usage` MIME contract, the utility-model settings, and the title, compaction, and commit-message markers all still hold, the stable language-model API is unchanged, and `languageModelThinkingPart` is still a proposed API.
+
 ## [0.10.0] — 2026-10-18
 
 Follows DeepSeek's 2026-10-17 [change log](https://api-docs.deepseek.com/updates) entry, re-verified against the [pricing page](https://api-docs.deepseek.com/quick_start/pricing), its [zh-cn counterpart](https://api-docs.deepseek.com/zh-cn/quick_start/pricing), the [Search & Fetch guide](https://api-docs.deepseek.com/guides/search), and the [API reference](https://api-docs.deepseek.com/api/create-chat-completion), all read 2026-10-18. DeepSeek opened its in-house search engine as standalone Search and Fetch APIs, and upgraded V4.1 Flash to DeepSeek-V4.1-Flash-1017 under the same `deepseek-flash` id with unchanged prices.

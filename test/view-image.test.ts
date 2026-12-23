@@ -82,6 +82,12 @@ describe('ViewImageTool', () => {
     expect(text.value).toContain('.png');
   });
 
+  it('refuses BMP, which DeepSeek cannot decode', async () => {
+    const result = await tool.invoke(invokeOptions(path.join(tmpDir, 'old.bmp')), token);
+    const text = result.content[0] as InstanceType<typeof LanguageModelTextPart>;
+    expect(text.value).toContain('Unsupported image type ".bmp"');
+  });
+
   it('refuses an image over the DeepSeek size cap without reading it', async () => {
     const bigPath = path.join(tmpDir, 'huge.png');
     const handle = await fs.open(bigPath, 'w');

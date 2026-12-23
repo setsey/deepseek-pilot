@@ -1,7 +1,7 @@
 import vscode from 'vscode';
 import { getReasoningEffort, type ReasoningEffort } from '../config';
 import { MAX_TOOLS_PER_REQUEST, MODELS } from '../consts';
-import { PEAK_WINDOW_DESCRIPTION, priceFields, priceHint } from '../pricing';
+import { PEAK_WINDOW_DESCRIPTION, priceHint } from '../pricing';
 
 export type ModelConfigurationOptions = vscode.ProvideLanguageModelChatResponseOptions & {
   readonly modelConfiguration?: Record<string, unknown>;
@@ -21,9 +21,6 @@ type RuntimeLanguageModelChatInformation = vscode.LanguageModelChatInformation &
   category?: { label: string; order: number };
   configurationSchema?: ThinkingEffortConfigurationSchema;
   capabilities: RuntimeLanguageModelChatCapabilities;
-  inputCost?: string;
-  outputCost?: string;
-  cacheCost?: string;
 };
 
 const API_KEY_REQUIRED_DETAIL = vscode.l10n.t(
@@ -79,10 +76,10 @@ export function toChatInfo(
       // long tool lists upstream instead of letting our request.ts throw.
       toolCalling: MAX_TOOLS_PER_REQUEST,
     },
-    // Non-public cost fields so DeepSeek's prices surface in Copilot's native
-    // picker cost slots. Hosts that don't read them ignore them; the `detail`
-    // string carries the same numbers as a visible fallback.
-    ...(hasKey ? priceFields(model.family, now) : {}),
+    // The host's non-public cost fields stay unset on purpose. `inputCost` /
+    // `outputCost` / `cacheCost` are numbers in Copilot AI credits, so a dollar
+    // string in them renders as "Unknown", and either those or the `pricing`
+    // label makes the host hide the tooltip, which already carries the rate.
     ...(model.thinking ? { configurationSchema: buildThinkingEffortSchema() } : {}),
   };
 

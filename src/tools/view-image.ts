@@ -26,7 +26,6 @@ const MIME_BY_EXT: Record<string, string> = {
   '.jpeg': 'image/jpeg',
   '.webp': 'image/webp',
   '.gif': 'image/gif',
-  '.bmp': 'image/bmp',
 };
 
 function textResult(text: string): vscode.LanguageModelToolResult {

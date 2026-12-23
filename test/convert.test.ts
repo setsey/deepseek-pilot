@@ -104,6 +104,31 @@ describe('convertMessages native vision', () => {
     expect(result).toEqual([{ role: 'user', content: 'huge attachment' }]);
   });
 
+  it('drops image formats DeepSeek cannot decode, attached or returned by a tool', () => {
+    const result = convertMessages(
+      [
+        userMessage([
+          new LanguageModelDataPart(PNG_BYTES, 'image/bmp'),
+          new LanguageModelTextPart('what is this?'),
+        ]),
+        assistantMessage([new LanguageModelToolCallPart('call_1', 'screenshot', {})]),
+        userMessage([
+          new LanguageModelToolResultPart('call_1', [
+            new LanguageModelDataPart(PNG_BYTES, 'image/svg+xml'),
+          ]),
+        ]),
+      ],
+      false,
+      new ReasoningCache(),
+      true,
+    );
+
+    expect(JSON.stringify(result)).not.toContain('image_url');
+    expect(result[0]).toEqual({ role: 'user', content: 'what is this?' });
+    expect(result.at(-1)).toMatchObject({ role: 'tool', tool_call_id: 'call_1' });
+    expect(result.at(-1)?.content).toContain('image/svg+xml data omitted');
+  });
+
   it('leaves non-image data parts (e.g. cache_control sentinels) alone', () => {
     const result = convertMessages(
       [

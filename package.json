@@ -3,7 +3,7 @@
   "displayName": "DeepSeek Pilot — Vision + Token Tracking",
   "description": "DeepSeek V4.1 Flash & V4 Pro in GitHub Copilot Chat. Native image input on Flash plus a zero-config vision proxy for the text-only Pro variants, KV-cache-aware context-window indicator, persistent reasoning cache, live session cost and platform balance in the status bar, a thinking-effort selector per model variant, web search and fetch tools on DeepSeek's own search engine, and one-click wiring as Copilot's utility/utility-small model.",
   "icon": "resources/icon.png",
-  "version": "0.10.0",
+  "version": "0.10.1",
   "publisher": "konstantyn-ganenkov",
   "license": "MIT",
   "repository": {
@@ -71,7 +71,7 @@
         "name": "deepseek-pilot_viewImage",
         "displayName": "%deepseek-pilot.tool.viewImage.displayName%",
         "userDescription": "%deepseek-pilot.tool.viewImage.userDescription%",
-        "modelDescription": "Load an image file from the local disk so its actual visual content becomes available to you. Use this whenever the conversation references an image file (png, jpg, jpeg, webp, gif, bmp) by path, URI, or attachment link whose pixels you cannot already see - for example a screenshot, UI mockup, diagram, or photo mentioned by filename. Input is the absolute path, workspace-relative path, or file:// URI of the image. Returns the image itself; on models without native image input the image is replaced by a detailed text description.",
+        "modelDescription": "Load an image file from the local disk so its actual visual content becomes available to you. Use this whenever the conversation references an image file (png, jpg, jpeg, webp, gif) by path, URI, or attachment link whose pixels you cannot already see - for example a screenshot, UI mockup, diagram, or photo mentioned by filename. Input is the absolute path, workspace-relative path, or file:// URI of the image. Returns the image itself; on models without native image input the image is replaced by a detailed text description.",
         "toolReferenceName": "viewImage",
         "canBeReferencedInPrompt": true,
         "icon": "$(file-media)",
@@ -97,7 +97,7 @@
         "name": "deepseek-pilot_webSearch",
         "displayName": "%deepseek-pilot.tool.webSearch.displayName%",
         "userDescription": "%deepseek-pilot.tool.webSearch.userDescription%",
-        "modelDescription": "Search the live web with DeepSeek's search engine. Returns ranked results, each with its title, URL, site, publication date, authority and relevance scores, and a summary of the page as it relates to the query. Use this for current events, recent releases, library or API documentation, and any fact that may have changed since your training data or that the workspace cannot answer. The query is 1-128 characters and supports operators: site:example.com (join several with OR), -site:example.com, -term, \"exact phrase\", lang:en,zh, after:2025-01-01, before:2026. To read a result in full, pass its URL to deepseek-pilot_webFetch. Each successful search costs the user a small fee on their DeepSeek account, so prefer one well-formed query over many near-duplicates.",
+        "modelDescription": "Search the live web with DeepSeek's search engine. Returns ranked results, each with its title, URL, site, publication date, authority and relevance scores, and a summary of the page as it relates to the query. Use this for current events, recent releases, library or API documentation, and any fact that may have changed since your training data or that the workspace cannot answer. The query supports operators: site:example.com (join several with OR), -site:example.com, -term, \"exact phrase\", lang:en,zh, after:2025-01-01, before:2026. To read a result in full, pass its URL to deepseek-pilot_webFetch. Each successful search costs the user a small fee on their DeepSeek account, so prefer one well-formed query over many near-duplicates.",
         "toolReferenceName": "webSearch",
         "canBeReferencedInPrompt": true,
         "icon": "$(search)",
@@ -111,7 +111,7 @@
           "properties": {
             "query": {
               "type": "string",
-              "description": "The search query, 1-128 characters. Search operators are allowed."
+              "description": "The search query, at most 10,000 characters; a short, focused query works best. Search operators are allowed."
             },
             "count": {
               "type": "integer",

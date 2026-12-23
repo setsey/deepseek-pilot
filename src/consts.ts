@@ -27,8 +27,8 @@ export const MAX_TOOLS_PER_REQUEST = 128;
  * [pricing.ts](src/pricing.ts).
  */
 export const MODELS = [
-  // V4.1 Flash (API id `deepseek-flash`, released 2026-09; DeepSeek-V4.1-Flash-1017
-  // since 2026-10-17, same id and prices) is the flagship: it
+  // V4.1 Flash (API id `deepseek-flash`, released 2026-09; DeepSeek-V4.1-Flash-1214
+  // since 2026-12-14, same id and prices) is the flagship: it
   // absorbed the experimental `deepseek-v4-flash-vision-exp` model, so vision
   // is native here — images cost at most VISION_IMAGE_TOKEN_CAP tokens each.
   // The retired `deepseek-v4-flash` / vision-exp ids still route to it.
@@ -109,6 +109,20 @@ export const NATIVE_VISION_MODEL_ID = 'deepseek-flash';
  * converted-request character count.
  */
 export const VISION_IMAGE_TOKEN_CAP = 1024;
+
+/**
+ * Image formats DeepSeek decodes (`image/jpg` is a common alias of
+ * `image/jpeg`). Anything else, BMP and SVG included, fails the whole request,
+ * and it would fail every later turn too, because the image stays in the chat
+ * history.
+ */
+export const VISION_IMAGE_MIME_TYPES: ReadonlySet<string> = new Set([
+  'image/png',
+  'image/jpeg',
+  'image/jpg',
+  'image/gif',
+  'image/webp',
+]);
 
 /**
  * Per-image raw-byte guard for native vision. DeepSeek caps base64 images at

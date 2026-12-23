@@ -27,8 +27,10 @@ import vscode from 'vscode';
  * hosts back to VS Code 1.120, markers from older Copilot Chat builds are kept
  * alongside the current wording rather than replaced.
  *
- * Wording last re-checked against Copilot Chat 0.65.0 (VS Code 1.137,
- * 2026-09-10). Note the 0.65 prompt categorizer now calls a forced
+ * Wording last re-checked against Copilot Chat 0.79.0 (VS Code 1.151,
+ * 2026-12-23): the title, history-compaction, and commit-message prompts still
+ * match, and the branch-name and rename prompts are gone from the bundle.
+ * Since 0.65 the prompt categorizer calls a forced
  * `categorize_prompt` tool, so the no-tools gate below skips it by design —
  * it runs on the utility-small model slot, not the active model.
  */

@@ -1,11 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  getRateTier,
-  getRates,
-  priceFields,
-  priceHint,
-  resolveFamily,
-} from '../src/pricing';
+import { getRateTier, getRates, priceHint, resolveFamily } from '../src/pricing';
 
 /** Fixed instants so nothing depends on "now". 2026-08-17 is a Monday. */
 const OFF_PEAK = new Date('2026-08-17T12:00:00Z');
@@ -49,6 +43,27 @@ describe('getRateTier', () => {
     expect(getRateTier(new Date('2026-02-16T07:00:00Z'))).toBe('off-peak'); // Mon, Spring Festival
     expect(getRateTier(new Date('2026-02-23T07:00:00Z'))).toBe('off-peak'); // Mon, its last day
     expect(getRateTier(new Date('2026-09-25T03:00:00Z'))).toBe('off-peak'); // Fri, Mid-Autumn
+  });
+
+  // State Council 2027 schedule, published 2026-11-05.
+  it('covers the 2027 holiday weekdays', () => {
+    for (const day of [
+      '2027-01-01', // Fri, New Year
+      '2027-02-05', // Fri, Spring Festival's first day
+      '2027-02-12', // Fri, its last weekday
+      '2027-04-05', // Mon, Qingming
+      '2027-05-03', // Mon, Labour Day
+      '2027-05-05', // Wed, its last day
+      '2027-06-09', // Wed, Dragon Boat
+      '2027-09-15', // Wed, Mid-Autumn
+      '2027-10-01', // Fri, National Day
+      '2027-10-07', // Thu, its last day
+    ]) {
+      expect(getRateTier(new Date(`${day}T02:00:00Z`)), day).toBe('off-peak');
+    }
+    for (const day of ['2027-01-04', '2027-02-04', '2027-02-15', '2027-06-10', '2027-10-08']) {
+      expect(getRateTier(new Date(`${day}T02:00:00Z`)), day).toBe('peak');
+    }
   });
 
   it('peaks again on the first working weekday after a holiday', () => {
@@ -203,43 +218,5 @@ describe('priceHint', () => {
     expect(priceHint('deepseek-flash', OFF_PEAK)).toBe(
       '$0.15/$0.6 per Mtok in/out · off-peak',
     );
-  });
-});
-
-describe('priceFields', () => {
-  it('reports the current Pro rates while they still apply', () => {
-    expect(priceFields('deepseek-v4-pro', OFF_PEAK)).toEqual({
-      inputCost: '$0.66',
-      outputCost: '$1.98',
-      cacheCost: '$0.022',
-    });
-    expect(priceFields('deepseek-v4-pro', PEAK)).toEqual({
-      inputCost: '$1.32',
-      outputCost: '$3.96',
-      cacheCost: '$0.044',
-    });
-  });
-
-  it('reports V4.1 Flash pricing, including the three-decimal cache-hit rate', () => {
-    expect(priceFields('deepseek-flash', OFF_PEAK)).toEqual({
-      inputCost: '$0.15',
-      outputCost: '$0.6',
-      cacheCost: '$0.003',
-    });
-    expect(priceFields('deepseek-flash', PEAK)).toEqual({
-      inputCost: '$0.3',
-      outputCost: '$1.2',
-      cacheCost: '$0.006',
-    });
-  });
-
-  it('formats without floating-point dust', () => {
-    for (const at of [PEAK, OFF_PEAK]) {
-      for (const family of ['deepseek-v4-pro', 'deepseek-flash'] as const) {
-        for (const value of Object.values(priceFields(family, at))) {
-          expect(value).toMatch(/^\$\d+(\.\d{1,4})?$/);
-        }
-      }
-    }
   });
 });

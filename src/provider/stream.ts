@@ -18,7 +18,7 @@ interface ToolCallBuffer {
 /**
  * Translate DeepSeek's usage shape into the one the host's BYOK consumer reads.
  *
- * Verified against Copilot Chat 0.58.0 (bundled with VS Code 1.130): the `usage`
+ * Verified against Copilot Chat 0.79.0 (bundled with VS Code 1.151): the `usage`
  * data part is normalized as
  * `cached_tokens: Math.max(0, prompt_tokens_details?.cached_tokens ?? 0)`.
  * DeepSeek originally sent no `prompt_tokens_details`, so passing its usage

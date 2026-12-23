@@ -6,7 +6,9 @@ DeepSeek's models are dramatically cheaper than the flagships from OpenAI and An
 
 Requires **VS Code 1.120+** and the GitHub Copilot Chat extension.
 
-> **Model lineup:** DeepSeek's flagship is now **V4.1 Flash** (`deepseek-flash`, currently served as DeepSeek-V4.1-Flash-1017), which absorbed the experimental vision model — image input is native on Flash. **V4 Pro** (`deepseek-v4-pro`) remains its own model at its own price: DeepSeek withdrew the Pro-to-Flash routing it had announced for 2026-09-14. The earlier `deepseek-chat` / `deepseek-reasoner` names retired on 2026-07-24, and `deepseek-v4-flash` / `deepseek-v4-flash-vision-exp` are retired-but-routed to V4.1 Flash; this extension targets the live ids directly.
+*DeepSeek Pilot is an independent open-source project. It is not an official DeepSeek product, and it is not affiliated with, endorsed by, or sponsored by DeepSeek, GitHub, or Microsoft.*
+
+> **Model lineup:** DeepSeek's flagship is now **V4.1 Flash** (`deepseek-flash`, currently served as DeepSeek-V4.1-Flash-1214), which absorbed the experimental vision model — image input is native on Flash. **V4 Pro** (`deepseek-v4-pro`) remains its own model at its own price: DeepSeek withdrew the Pro-to-Flash routing it had announced for 2026-09-14. The earlier `deepseek-chat` / `deepseek-reasoner` names retired on 2026-07-24, and `deepseek-v4-flash` / `deepseek-v4-flash-vision-exp` are retired-but-routed to V4.1 Flash; this extension targets the live ids directly.
 
 ## Why DeepSeek Pilot
 
@@ -48,7 +50,9 @@ Requires **VS Code 1.120+** and the GitHub Copilot Chat extension.
 
 ## Install
 
-**From the Marketplace** (recommended once published):
+**From a GitHub release:** download `deepseek-pilot-<version>.vsix` from the [latest release](https://github.com/setsey/deepseek-pilot/releases/latest), then in VS Code: `Extensions` → `...` → `Install from VSIX...`.
+
+**From the Marketplace** (when the listing is available):
 
 ```text
 ext install konstantyn-ganenkov.deepseek-pilot

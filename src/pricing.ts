@@ -5,8 +5,8 @@ import vscode from 'vscode';
  * the model-picker hints and the status-bar cost estimate.
  *
  * Sources: https://api-docs.deepseek.com/quick_start/pricing (USD) and its
- * zh-cn counterpart (CNY), both re-read 2026-10-18 (the V4.1 Flash card; the
- * 2026-10-17 V4.1-Flash-1017 refresh kept every token rate).
+ * zh-cn counterpart (CNY), both re-read 2026-12-23 (the V4.1 Flash card; the
+ * V4.1-Flash-1017 and -1214 refreshes kept every token rate).
  *
  * DeepSeek bills on a peak/off-peak schedule. Peak is 01:00-04:00 and
  * 06:00-10:00 UTC **Monday-Friday, excluding Chinese public holidays**; the
@@ -77,10 +77,11 @@ const PEAK_WINDOWS_UTC: readonly (readonly [number, number])[] = [
 
 /**
  * Chinese public holidays as inclusive Beijing-calendar date ranges, copied
- * from the State Council's annual schedule (国务院办公厅关于2026年部分节假日安排的通知,
- * 2025-11-04). DeepSeek bills every hour of these days off-peak. Weekend
- * make-up workdays (调休) need no entry: the pricing page keeps all weekend
- * hours off-peak. A year without ranges here falls back to the plain weekday
+ * from the State Council's annual schedules (国务院办公厅关于2026年部分节假日安排的通知,
+ * 2025-11-04, and the 2027 one, published 2026-11-05:
+ * https://www.gov.cn/zhengce/content/202611/content_7085101.htm).
+ * DeepSeek bills every hour of these days off-peak. Weekend make-up workdays
+ * (调休) need no entry: the pricing page keeps all weekend hours off-peak. A year without ranges here falls back to the plain weekday
  * rule, which over-reports peak on that year's holidays — add the next year's
  * ranges when the State Council publishes them (usually November).
  */
@@ -92,6 +93,13 @@ const CN_PUBLIC_HOLIDAYS: readonly (readonly [string, string])[] = [
   ['2026-06-19', '2026-06-21'], // Dragon Boat Festival
   ['2026-09-25', '2026-09-27'], // Mid-Autumn Festival
   ['2026-10-01', '2026-10-07'], // National Day
+  ['2027-01-01', '2027-01-03'], // New Year's Day
+  ['2027-02-05', '2027-02-13'], // Spring Festival
+  ['2027-04-03', '2027-04-05'], // Qingming
+  ['2027-05-01', '2027-05-05'], // Labour Day
+  ['2027-06-09', '2027-06-09'], // Dragon Boat Festival
+  ['2027-09-15', '2027-09-15'], // Mid-Autumn Festival
+  ['2027-10-01', '2027-10-07'], // National Day
 ];
 
 /** Peak schedule in prose, for tooltips and settings copy. */
@@ -160,22 +168,4 @@ export function priceHint(model: PriceableModel, at: Date = new Date()): string 
     `$${formatRate(rates.output)}`,
     rateTierLabel(getRateTier(at)),
   );
-}
-
-/**
- * Per-Mtok cost strings for the (non-public) native cost fields Copilot Chat
- * renders in the model picker. Best-effort: hosts that don't recognise the
- * fields ignore them, and `priceHint` carries the same numbers in the visible
- * `detail` string. `cacheCost` is the cache-hit input rate.
- */
-export function priceFields(
-  model: PriceableModel,
-  at: Date = new Date(),
-): { inputCost: string; outputCost: string; cacheCost: string } {
-  const rates = getRates(model, 'USD', at);
-  return {
-    inputCost: `$${formatRate(rates.cacheMiss)}`,
-    outputCost: `$${formatRate(rates.output)}`,
-    cacheCost: `$${formatRate(rates.cacheHit)}`,
-  };
 }

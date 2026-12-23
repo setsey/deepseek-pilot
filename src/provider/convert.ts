@@ -1,6 +1,6 @@
 import vscode from 'vscode';
 import type { OpenAIChatMessage, OpenAIContentPart, OpenAIToolCall } from '../types';
-import { VISION_IMAGE_MAX_RAW_BYTES } from '../consts';
+import { VISION_IMAGE_MAX_RAW_BYTES, VISION_IMAGE_MIME_TYPES } from '../consts';
 import { safeJsonStringify } from '../json';
 import { logger } from '../logger';
 import { fingerprintAssistantTurn, type ReasoningCache } from './cache';
@@ -29,9 +29,12 @@ import { sanitizeFunctionName } from './sanitize';
  *      the same VS Code "turn", since VS Code can bundle tool_result parts
  *      and follow-up user text inside one User message).
  *
- *   4. (Native vision only) image parts are accepted ONLY in `user`
- *      messages — anywhere else is a 400 — so images in other roles are
- *      dropped with a warning rather than forwarded.
+ *   4. (Native vision only) images go out ONLY in `user` messages. The API
+ *      rejects them in `assistant` messages; the vision guide now accepts
+ *      them in `system` and `tool` messages, but `user` is the one role every
+ *      version of the guide (and any DeepSeek-compatible proxy) allows.
+ *      Images in other roles, in a format DeepSeek can't decode, or over the
+ *      size cap are dropped with a warning rather than forwarded.
  */
 export function convertMessages(
   messages: readonly vscode.LanguageModelChatRequestMessage[],
@@ -81,7 +84,7 @@ export function convertMessages(
           part instanceof vscode.LanguageModelDataPart &&
           part.mimeType.startsWith('image/')
         ) {
-          if (role !== 'user' || part.data.byteLength > VISION_IMAGE_MAX_RAW_BYTES) {
+          if (role !== 'user' || !isSendableImage(part)) {
             droppedImageParts += 1;
             continue;
           }
@@ -121,7 +124,7 @@ export function convertMessages(
               continue;
             }
             // Tool results can carry images (MCP tools, our viewImage tool).
-            // DeepSeek accepts images ONLY in user messages, so they are
+            // They are sent only in user messages (invariant 4), so they are
             // hoisted into `pendingImageParts` (with a marker tying them to
             // the call) and flushed into the first user message emitted after
             // ALL open tool_calls have been answered — see step 3. An image
@@ -131,11 +134,7 @@ export function convertMessages(
               item instanceof vscode.LanguageModelDataPart &&
               item.mimeType.startsWith('image/')
             ) {
-              if (
-                role !== 'user' ||
-                !openToolCallIds.has(part.callId) ||
-                item.data.byteLength > VISION_IMAGE_MAX_RAW_BYTES
-              ) {
+              if (role !== 'user' || !openToolCallIds.has(part.callId) || !isSendableImage(item)) {
                 droppedImageParts += 1;
                 continue;
               }
@@ -289,11 +288,17 @@ export function convertMessages(
 
   if (droppedImageParts > 0) {
     logger.warn(
-      `convertMessages: dropped ${droppedImageParts} image part(s) — DeepSeek vision only accepts images in user messages, under 32 MiB encoded`,
+      `convertMessages: dropped ${droppedImageParts} image part(s) — only PNG, JPEG, GIF, and WebP images in user messages or tool results are sent, under 32 MiB encoded`,
     );
   }
 
   return result;
+}
+
+function isSendableImage(part: vscode.LanguageModelDataPart): boolean {
+  return (
+    VISION_IMAGE_MIME_TYPES.has(part.mimeType) && part.data.byteLength <= VISION_IMAGE_MAX_RAW_BYTES
+  );
 }
 
 function mapRole(role: vscode.LanguageModelChatMessageRole): 'system' | 'user' | 'assistant' {
