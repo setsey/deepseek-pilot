@@ -134,8 +134,9 @@ npm run lint             # npx oxlint
 npm test                 # vitest run
 npm run format           # npx oxfmt --write src/
 npm run package          # Full clean build + VSIX → dist/
-npm run publish          # npx @vscode/vsce publish
 ```
+
+Releases ship as a VSIX attached to a GitHub release. The extension is not listed on the Visual Studio Marketplace, so `npm run publish` has nowhere to publish to.
 
 ## Conventions
 

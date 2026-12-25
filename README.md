@@ -46,19 +46,19 @@ Requires **VS Code 1.120+** and the GitHub Copilot Chat extension.
 | Per-session spend in your account currency | Yes | No | No |
 | No extra process to run | Yes | No | Yes |
 | API key in the OS keychain | Yes | No | Varies |
-| One-click install | Yes | No | Yes |
+| One-click install | No — VSIX from a GitHub release | No | Yes |
 
 ## Install
 
-**From a GitHub release:** download `deepseek-pilot-<version>.vsix` from the [latest release](https://github.com/setsey/deepseek-pilot/releases/latest), then in VS Code: `Extensions` → `...` → `Install from VSIX...`.
+DeepSeek Pilot is distributed through GitHub releases. It is no longer listed on the Visual Studio Marketplace.
 
-**From the Marketplace** (when the listing is available):
+**From a GitHub release:** download `deepseek-pilot-<version>.vsix` from the [latest release](https://github.com/setsey/deepseek-pilot/releases/latest), then in VS Code: `Extensions` → `...` → `Install from VSIX...`. Or from a terminal:
 
-```text
-ext install konstantyn-ganenkov.deepseek-pilot
+```bash
+code --install-extension deepseek-pilot-<version>.vsix
 ```
 
-Or open the Extensions view (`Ctrl+Shift+X`) and search for **DeepSeek Pilot**.
+VS Code does not update it automatically. To update, install the newer VSIX over the old one; settings and the stored API key are kept. To hear about new versions, choose `Watch` → `Custom` → `Releases` on the [repository](https://github.com/setsey/deepseek-pilot).
 
 **From a local build:**
 
